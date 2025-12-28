@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/tapnflow-frontend-v1/static/css/main.b6265697.css",
+    "main.js": "/tapnflow-frontend-v1/static/js/main.7e73d784.js",
+    "index.html": "/tapnflow-frontend-v1/index.html",
+    "main.b6265697.css.map": "/tapnflow-frontend-v1/static/css/main.b6265697.css.map",
+    "main.7e73d784.js.map": "/tapnflow-frontend-v1/static/js/main.7e73d784.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.b6265697.css",
+    "static/js/main.7e73d784.js"
+  ]
+}
