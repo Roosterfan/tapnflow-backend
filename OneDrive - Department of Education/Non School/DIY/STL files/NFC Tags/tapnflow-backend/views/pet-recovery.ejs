@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm <%= petName %>! Please Help Me Get Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .pet-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 30px;
+            border: 5px solid #667eea;
+            display: block;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+            text-align: left;
+        }
+
+        .info-label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 18px;
+            word-break: break-all;
+            font-weight: 500;
+        }
+
+        .contact-button {
+            display: inline-block;
+            margin: 10px 5px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .contact-button.phone {
+            background: #667eea;
+            color: white;
+        }
+
+        .contact-button.phone:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .contact-button.email {
+            background: #764ba2;
+            color: white;
+        }
+
+        .contact-button.email:hover {
+            background: #653a87;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .emergency-banner {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+            font-weight: 500;
+        }
+
+        .medical-info {
+            background: #e8f4f8;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .medical-info .info-label {
+            color: #17a2b8;
+        }
+
+        .footer-text {
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .pet-image {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <% if (photoURL) { %>
+            <img src="<%= photoURL %>" alt="<%= petName %>" class="pet-image">
+        <% } else { %>
+            <div class="pet-image" style="background: #ddd; display: flex; align-items: center; justify-content: center; color: #999;">
+                No photo
+            </div>
+        <% } %>
+
+        <h1>I'm <%= petName %>! 🐾</h1>
+        <p class="subtitle">I'm lost! Please help me get back home!</p>
+
+        <div class="emergency-banner">
+            ⚠️ If you found me, please contact my owner immediately!
+        </div>
+
+        <div class="info-section">
+            <div class="info-label">Owner Name</div>
+            <div class="info-value"><%= ownerName %></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin: 20px 0;">
+            <a href="tel:<%= phone %>" class="contact-button phone">
+                📞 Call: <%= phone %>
+            </a>
+            <a href="mailto:<%= email %>" class="contact-button email">
+                📧 Email: <%= email %>
+            </a>
+        </div>
+
+        <% if (medicalInfo && medicalInfo !== 'None provided') { %>
+            <div class="medical-info">
+                <div class="info-label">🏥 Medical Information</div>
+                <div class="info-value"><%= medicalInfo %></div>
+            </div>
+        <% } %>
+
+        <div class="footer-text">
+            Thank you for helping me get home safely! 🏠
+        </div>
+    </div>
+</body>
+</html>
