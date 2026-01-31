@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kokoda Track Challenge - Teacher Tracker</title>
+    <style>
+        :root {
+            --primary: #5D4E37;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --bg: #f5f1e8;
+            --bg-light: #faf8f3;
+            --text: #2c2416;
+            --text-light: #6b6050;
+            --border: #d4cbb8;
+            
+            --value-courage: #e63946;
+            --value-endurance: #2a9d8f;
+            --value-mateship: #f77f00;
+            --value-sacrifice: #8338ec;
+            
+            --bronze: #CD7F32;
+            --silver: #C0C0C0;
+            --gold: #FFD700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #7A6850 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .nav {
+            background: white;
+            border-bottom: 2px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+        }
+
+        .nav-item {
+            padding: 1rem 0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            background: white;
+            border-radius: 12px;
+            height: 50px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .progress-fill.completed {
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+        }
+
+        .progress-achievement-marker {
+            position: absolute;
+            bottom: 100%;
+            width: 3px;
+            height: 20px;
+            background: var(--text-light);
+            opacity: 0.3;
+        }
+
+        .progress-achievement-marker.earned {
+            background: #FFD700;
+            opacity: 1;
+            height: 25px;
+        }
+
+        .completion-banner {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 2rem 0;
+            animation: celebrationPulse 2s infinite;
+        }
+
+        @keyframes celebrationPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .beyond-section {
+            background: linear-gradient(135deg, rgba(157, 80, 187, 0.1), rgba(110, 72, 170, 0.1));
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 3rem;
+            border: 2px solid rgba(157, 80, 187, 0.3);
+        }
+
+        .beyond-section h3 {
+            color: #6E48AA;
+        }
+
+        .progress-fill.beyond {
+            background: linear-gradient(90deg, #9D50BB, #6E48AA);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4a3d2a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #888;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-roll {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--success);
+            background: white;
+            color: var(--success);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-roll:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-roll.active {
+            background: var(--success);
+            color: white;
+        }
+
+        .student-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 1rem;
+        }
+
+        .student-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .student-stats {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin: 0.25rem 0;
+        }
+
+        .value-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .value-courage { background: var(--value-courage); color: white; }
+        .value-endurance { background: var(--value-endurance); color: white; }
+        .value-mateship { background: var(--value-mateship); color: white; }
+        .value-sacrifice { background: var(--value-sacrifice); color: white; }
+
+        .distance-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: var(--bg-light);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .distance-badge:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .distance-badge.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .achievement-badge {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .achievement-badge.earned {
+            transform: scale(1.05);
+            animation: achievementShine 2s infinite;
+        }
+
+        .achievement-badge.earned.bronze {
+            background: linear-gradient(135deg, #CD7F32, #B8860B);
+            color: white;
+        }
+
+        .achievement-badge.earned.silver {
+            background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+            color: #333;
+        }
+
+        .achievement-badge.earned.gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #333;
+        }
+
+        .achievement-badge.locked {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+
+        @keyframes achievementShine {
+            0%, 100% { box-shadow: 0 4px 16px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 4px 24px rgba(255, 215, 0, 0.6); }
+        }
+
+        .achievement-icon {
+            font-size: 3em;
+            margin-bottom: 0.5rem;
+        }
+
+        .achievement-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .achievement-requirement {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .check-in-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .check-in-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .check-in-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--danger);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: all 0.3s;
+            padding: 0;
+        }
+
+        .modal-close:hover {
+            background: #d32f2f;
+            transform: scale(1.1);
+        }
+
+        .profile-header {
+            background: var(--bg-light);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .hike-timeline {
+            margin: 2rem 0;
+        }
+
+        .hike-entry {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .hike-date {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .hike-details {
+            font-weight: 600;
+        }
+
+        .hike-distance {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .elevation-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #e8f4f5 0%, #f5f1e8 100%);
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            margin: 2rem 0;
+            overflow: visible;
+        }
+
+        .elevation-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .elevation-background {
+            fill: url(#elevationGradient);
+            stroke: #5D4E37;
+            stroke-width: 0.5;
+        }
+
+        .elevation-progress {
+            fill: url(#progressGradient);
+            stroke: none;
+        }
+
+        .elevation-progress.completed {
+            fill: url(#completedGradient);
+        }
+
+        .hiker-marker {
+            position: absolute;
+            font-size: 2em;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: bounce 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-10px); }
+        }
+
+        .location-marker-icon {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #888;
+            border: 3px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 5;
+        }
+
+        .location-marker-icon:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            box-shadow: 0 0 12px rgba(93, 78, 55, 0.6);
+        }
+
+        .location-marker-icon.reached {
+            background: var(--success);
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
+        }
+
+        .location-label {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            font-size: 0.7em;
+            font-weight: 600;
+            color: var(--text);
+            background: rgba(255,255,255,0.9);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .location-marker {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #ccc;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .location-marker:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .location-marker.reached {
+            border-left-color: var(--success);
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.05), white);
+        }
+
+        .location-marker .km {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .location-marker .name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .password-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .password-overlay.active {
+            display: flex !important;
+        }
+
+        .password-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .password-box h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .password-box input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .password-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .nav {
+                padding: 0 1rem;
+                gap: 1rem;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .achievement-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏔️ Kokoda Track Challenge - Teacher Tracker</h1>
+        <p>Monitor student progress and manage the journey to Kokoda</p>
+    </div>
+
+    <div class="nav">
+        <div class="nav-item active" onclick="showScreen('dashboard')">📊 Dashboard</div>
+        <div class="nav-item" onclick="showScreen('map')">🗺️ Track Map</div>
+        <div class="nav-item" onclick="showScreen('students')">👥 Students</div>
+        <div class="nav-item" onclick="showAdminScreen('adminHikes')">🥾 Manage Hikes</div>
+        <div class="nav-item" onclick="showAdminScreen('adminRoll')">✅ Roll Call</div>
+        <div class="nav-item" onclick="showAdminScreen('adminNotes')">📝 Notes</div>
+        <div class="nav-item" onclick="showAdminScreen('adminStudents')">⚙️ Manage Students</div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div id="dashboard" class="screen active">
+        <div class="container">
+            <h2>Team Dashboard</h2>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalHikes">0</div>
+                    <div class="stat-label">Total Hikes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedHikesCount">0</div>
+                    <div class="stat-label">Completed Hikes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgAttendance">0%</div>
+                    <div class="stat-label">Avg Attendance</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">Team Progress to Kokoda (96km)</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="teamProgressFill">
+                    <span id="teamProgressText">0 / 96 km</span>
+                </div>
+            </div>
+
+            <div id="completionBanner"></div>
+
+            <h3 style="margin-top: 2rem;">Student Progress</h3>
+            <div id="dashboardStudentList">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MAP SCREEN -->
+    <div id="map" class="screen">
+        <div class="container">
+            <h2>Kokoda Track Map & Progress</h2>
+            
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="mapKokodaDistance">0</div>
+                    <div class="stat-label">Completed Distance (km)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="mapTotalDistance">0</div>
+                    <div class="stat-label">Total Training Distance (km)</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">Elevation Profile</h3>
+            <div class="elevation-container" id="elevationProfile">
+                <!-- Dynamically generated SVG -->
+            </div>
+
+            <div id="beyondKokodaSection" class="beyond-section" style="display: none;">
+                <h3>🌟 Beyond Kokoda - Total Training Distance</h3>
+                <p style="color: var(--text-light); margin: 10px 0;">
+                    Your team has conquered the 96km Kokoda Track! This shows the total distance of all scheduled training hikes.
+                </p>
+                <div class="progress-bar">
+                    <div class="progress-fill beyond" id="totalProgressFill">
+                        <span id="totalProgressText">0 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">Kokoda Track Locations</h3>
+            <div class="locations-grid" id="locationsContainer">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENTS SCREEN -->
+    <div id="students" class="screen">
+        <div class="container">
+            <h2>Student Profiles</h2>
+            <p style="color: var(--text-light); margin: 1rem 0;">Click on any student to view their detailed progress and achievements</p>
+            <div id="studentsList">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN: MANAGE HIKES -->
+    <div id="adminHikes" class="screen">
+        <div class="container">
+            <h2>🥾 Manage Hikes</h2>
+            <p style="color: var(--text-light); margin: 1rem 0;">Add, edit, or remove hikes from your training schedule</p>
+            <button class="btn btn-success btn-small" onclick="addNewHike()">+ Add New Hike</button>
+            <div id="adminHikesList" style="margin-top: 2rem;">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN: ROLL CALL -->
+    <div id="adminRoll" class="screen">
+        <div class="container">
+            <h2>✅ Roll Call</h2>
+            <p style="color: var(--text-light); margin: 1rem 0;">Mark student attendance for each hike</p>
+            
+            <label style="display: block; margin: 1rem 0; font-weight: 600;">Select Hike:</label>
+            <select id="rollHikeSelect" onchange="updateRollCall()" style="width: 100%; max-width: 500px; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem;">
+                <option value="">-- Choose a hike --</option>
+            </select>
+
+            <div id="rollCallContainer" style="margin-top: 2rem;">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN: NOTES -->
+    <div id="adminNotes" class="screen">
+        <div class="container">
+            <h2>📝 Student Notes</h2>
+            <p style="color: var(--text-light); margin: 1rem 0;">Important information about students including medical conditions, medications, allergies, and emergency contacts</p>
+            
+            <button class="btn btn-success btn-small" onclick="showAddNoteModal()">+ Add New Note</button>
+            
+            <div id="adminNotesList" style="margin-top: 2rem;">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN: MANAGE STUDENTS -->
+    <div id="adminStudents" class="screen">
+        <div class="container">
+            <h2>⚙️ Manage Students</h2>
+            <p style="color: var(--text-light); margin: 1rem 0;">Add, edit, or remove students from your class</p>
+            
+            <button class="btn btn-success btn-small" onclick="showAddStudentModal()">+ Add New Student</button>
+            
+            <div id="adminStudentsList" style="margin-top: 2rem;">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT MODAL -->
+    <div id="studentModal" class="modal" onclick="handleModalBackdropClick(event, 'studentModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeStudentModal()">&times;</button>
+            <div id="studentProfileContent">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- LOCATION MODAL -->
+    <div id="locationModal" class="modal" onclick="handleModalBackdropClick(event, 'locationModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeLocationModal()">&times;</button>
+            <h2 id="locationTitle">Location Name</h2>
+            <p id="locationDescription" style="margin: 1rem 0; line-height: 1.8;"></p>
+            <p style="font-weight: 600; margin: 1rem 0;" id="locationDistance"></p>
+            <p style="margin: 1rem 0;">
+                <strong>Kokoda Value:</strong>
+                <span id="locationValue" class="value-badge"></span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ADD NOTE MODAL (Admin) -->
+    <div id="addNoteModal" class="modal" onclick="handleModalBackdropClick(event, 'addNoteModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('addNoteModal')">&times;</button>
+            <h3>Add Student Note</h3>
+            <label style="display: block; margin: 1rem 0;">
+                <strong>Select Student:</strong>
+                <select id="noteStudentId" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.5rem;">
+                    <option value="">-- Choose a student --</option>
+                </select>
+            </label>
+            <label style="display: block; margin: 1rem 0;">
+                <strong>Category:</strong>
+                <select id="noteCategory" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.5rem;">
+                    <option value="medical">🏥 Medical</option>
+                    <option value="medication">💊 Medication</option>
+                    <option value="allergy">⚠️ Allergy</option>
+                    <option value="emergency">🚨 Emergency Contact</option>
+                    <option value="dietary">🍎 Dietary Requirements</option>
+                    <option value="general">📝 General Note</option>
+                </select>
+            </label>
+            <label style="display: block; margin: 1rem 0;">
+                <strong>Note Details:</strong>
+                <textarea id="noteText" placeholder="e.g., Asthma - carries inhaler, Severe peanut allergy, Takes medication at lunch..." style="min-height: 120px;"></textarea>
+            </label>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button class="btn btn-success" onclick="saveStudentNote()">Add Note</button>
+                <button class="btn btn-secondary" onclick="closeModal('addNoteModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD STUDENT MODAL (Admin) -->
+    <div id="addStudentModal" class="modal" onclick="handleModalBackdropClick(event, 'addStudentModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('addStudentModal')">&times;</button>
+            <h3>Add New Student</h3>
+            <label style="display: block; margin: 1rem 0;">
+                <strong>Student Name:</strong>
+                <input type="text" id="newStudentName" placeholder="e.g., John Smith" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.5rem;">
+            </label>
+            <label style="display: block; margin: 1rem 0;">
+                <strong>Year Level:</strong>
+                <input type="number" id="newStudentYear" min="1" max="12" placeholder="e.g., 5" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.5rem;">
+            </label>
+            <label style="display: block; margin: 1rem 0;">
+                <strong>Team:</strong>
+                <input type="text" id="newStudentTeam" placeholder="e.g., Courage Team" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.5rem;">
+            </label>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button class="btn btn-success" onclick="saveNewStudent()">Add Student</button>
+                <button class="btn btn-secondary" onclick="closeModal('addStudentModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASSWORD OVERLAY -->
+    <div id="passwordOverlay" class="password-overlay">
+        <div class="password-box">
+            <h3>🔒 Admin Access Required</h3>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem; font-size: 0.95rem;">
+                Enter the admin password to access this section
+            </p>
+            <p style="background: #e8f4f5; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; font-family: monospace; font-size: 1.1rem; font-weight: bold; color: var(--primary);">
+                Password: kokoda2026
+            </p>
+            <input type="password" id="passwordInput" placeholder="Enter password" onkeypress="if(event.key==='Enter') checkPassword()">
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-primary" onclick="checkPassword()">Unlock</button>
+                <button class="btn btn-secondary" onclick="cancelPassword()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // ADMIN PASSWORD MANAGEMENT
+        // =============================================
+
+        const DEFAULT_PASSWORD = 'kokoda2026';
+        let pendingAdminScreen = null;
+        let isAdminAuthenticated = false;
+
+        function showAdminScreen(screenName) {
+            if (isAdminAuthenticated) {
+                showScreen(screenName);
+                return;
+            }
+
+            pendingAdminScreen = screenName;
+            const overlay = document.getElementById('passwordOverlay');
+            overlay.classList.add('active');
+            document.getElementById('passwordInput').value = '';
+            setTimeout(() => {
+                document.getElementById('passwordInput').focus();
+            }, 100);
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const storedPassword = localStorage.getItem('kokoda_admin_password') || DEFAULT_PASSWORD;
+
+            if (input === storedPassword) {
+                isAdminAuthenticated = true;
+                document.getElementById('passwordOverlay').classList.remove('active');
+                if (pendingAdminScreen) {
+                    showScreen(pendingAdminScreen);
+                    pendingAdminScreen = null;
+                }
+            } else {
+                alert('❌ Incorrect password. Please try again.');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        function cancelPassword() {
+            document.getElementById('passwordOverlay').classList.remove('active');
+            pendingAdminScreen = null;
+            showScreen('dashboard');
+        }
+
+        // =============================================
+        // KOKODA TRACK DATA
+        // =============================================
+
+        const KOKODA_TRACK_LENGTH = 96;
+
+        const elevationData = [
+            {km: 0, elevation: 50, name: "Owers' Corner"},
+            {km: 8, elevation: 800, name: "Imita Ridge"},
+            {km: 22, elevation: 600, name: "Ioribaiwa"},
+            {km: 36, elevation: 400, name: "Nauro"},
+            {km: 48, elevation: 900, name: "Menari"},
+            {km: 54, elevation: 700, name: "Brigade Hill"},
+            {km: 62, elevation: 1200, name: "Efogi"},
+            {km: 72, elevation: 850, name: "Templeton's Crossing"},
+            {km: 80, elevation: 500, name: "Eora Creek"},
+            {km: 87, elevation: 700, name: "Isurava"},
+            {km: 92, elevation: 400, name: "Deniki"},
+            {km: 96, elevation: 370, name: "Kokoda"}
+        ];
+
+        const kokodaLocations = [
+            { id: 1, name: "Owers' Corner", km: 0, value: "sacrifice", description: "The starting point where Australian soldiers began their march. This marks the beginning of resilience and sacrifice as troops committed to defending Papua New Guinea." },
+            { id: 2, name: "Imita Ridge", km: 8, value: "endurance", description: "Early in the journey, soldiers showed endurance as they began climbing. This ridge tested their stamina from day one." },
+            { id: 3, name: "Ioribaiwa", km: 22, value: "courage", description: "A turning point battle where Australian troops fought back the Japanese advance. Great courage was shown here in defensive positions." },
+            { id: 4, name: "Nauro", km: 36, value: "mateship", description: "Deep in the jungle, soldiers relied on mateship to survive. Conditions were tough and teammates supported each other through mud and disease." },
+            { id: 5, name: "Menari", km: 48, value: "endurance", description: "Midway point of the track. Soldiers and carriers showed incredible endurance through jungle terrain and harsh conditions." },
+            { id: 6, name: "Brigade Hill", km: 54, value: "courage", description: "Site of fierce fighting where Australian courage held the line against Japanese forces trying to break through." },
+            { id: 7, name: "Efogi", km: 62, value: "sacrifice", description: "High altitude village where many soldiers sacrificed comfort and health. Conditions were freezing and supplies were low." },
+            { id: 8, name: "Templeton's Crossing", km: 72, value: "mateship", description: "A river crossing where mateship was essential. Teams had to rely on each other to cross safely and survive together." },
+            { id: 9, name: "Eora Creek", km: 80, value: "endurance", description: "Long battles here tested endurance like nowhere else. Fighting lasted many days and soldiers had to keep going despite fatigue." },
+            { id: 10, name: "Isurava", km: 87, value: "courage", description: "The memorial to the heaviest fighting. Incredible courage was shown as soldiers held their ground against overwhelming odds." },
+            { id: 11, name: "Deniki", km: 92, value: "mateship", description: "Near the end, soldiers helped each other across the final difficult terrain. Mateship carried them through to victory." },
+            { id: 12, name: "Kokoda", km: 96, value: "sacrifice", description: "The final destination and ultimate victory. Soldiers sacrificed everything to reach this point and push back the enemy." }
+        ];
+
+        const defaultHikesData = [
+            { id: 1,  date: "2026-02-21", name: "Daisy Hill State Forest",      distance: 15, focusValue: "courage",   location: "Daisy Hill State Forest", completed: false },
+            { id: 2,  date: "2026-02-28", name: "Pages Pinnacle",              distance: 13, focusValue: "endurance", location: "Pages Pinnacle, Pine Creek Rd, Numinbah Valley", completed: false },
+            { id: 3,  date: "2026-03-07", name: "Main Beach Gold Coast",       distance: 18, focusValue: "mateship",  location: "Main Beach, Gold Coast", completed: false },
+            { id: 4,  date: "2026-03-14", name: "Mount Fairview",              distance: 20, focusValue: "sacrifice", location: "Tallowwood Rd, Austinville to top of Mount Fairview", completed: false },
+            { id: 5,  date: "2026-03-21", name: "Pine Ck & Springbrook",       distance: 14, focusValue: "courage",   location: "Corner Pine Creek Rd & Springbrook Rd, Numinbah", completed: false },
+            { id: 6,  date: "2026-03-28", name: "Main Beach Long",             distance: 18, focusValue: "endurance", location: "Main Beach, Gold Coast", completed: false },
+            { id: 7,  date: "2026-04-25", name: "ANZAC Day March",             distance: 5,  focusValue: "sacrifice", location: "ANZAC Day march", completed: false },
+            { id: 8,  date: "2026-05-02", name: "Hell Fire Pass",              distance: 10, focusValue: "courage",   location: "Hell Fire Pass & Syd Duncan Park", completed: false },
+            { id: 9,  date: "2026-05-09", name: "Mt Fairview Return",          distance: 18, focusValue: "endurance", location: "Austinville Rd to top of Mount Fairview", completed: false },
+            { id:10,  date: "2026-05-16", name: "Pages Pinnacle Sister",       distance: 13, focusValue: "mateship",  location: "Pages Pinnacle Sister, Pine Creek Rd", completed: false },
+            { id:11,  date: "2026-05-23", name: "Main Beach Long 2",           distance: 20, focusValue: "endurance", location: "Main Beach, Gold Coast", completed: false },
+            { id:12,  date: "2026-05-30", name: "Brookfield Showground",       distance: 18, focusValue: "mateship",  location: "Brookfield Showground (18/30km options)", completed: false },
+            { id:13,  date: "2026-06-06", name: "Main Beach Sausage Sizzle",   distance: 0,  focusValue: "mateship",  location: "Main Beach, Gold Coast – Sausage Sizzle", completed: false },
+            { id:14,  date: "2026-06-13", name: "Challenge Day Brookfield",    distance: 18, focusValue: "sacrifice", location: "Brookfield 18km & 30km Challenge", completed: false }
+        ];
+
+        const achievementsData = [
+            { id: 1, name: "First Step", icon: "👣", requirement: "1 hike", checkType: "hikes", threshold: 1, medal: "bronze" },
+            { id: 2, name: "Getting Going", icon: "🚶", requirement: "3 hikes", checkType: "hikes", threshold: 3, medal: "bronze" },
+            { id: 3, name: "Halfway There", icon: "⛰️", requirement: "5 hikes", checkType: "hikes", threshold: 5, medal: "bronze" },
+            { id: 4, name: "Almost Home", icon: "🏔️", requirement: "7 hikes", checkType: "hikes", threshold: 7, medal: "bronze" },
+            { id: 5, name: "Trail Master", icon: "🥾", requirement: "10 hikes", checkType: "hikes", threshold: 10, medal: "bronze" },
+            { id: 6, name: "Champion Hiker", icon: "🥉", requirement: "12 hikes", checkType: "hikes", threshold: 12, medal: "silver" },
+            { id: 7, name: "All 14 Complete", icon: "🥈", requirement: "14 hikes", checkType: "hikes", threshold: 14, medal: "gold" },
+            { id: 8, name: "10km Climber", icon: "📍", requirement: "10 km", checkType: "distance", threshold: 10, medal: "bronze" },
+            { id: 9, name: "Quarter Way", icon: "🗺️", requirement: "24 km", checkType: "distance", threshold: 24, medal: "bronze" },
+            { id: 10, name: "Halfway Peak", icon: "⛏️", requirement: "48 km", checkType: "distance", threshold: 48, medal: "bronze" },
+            { id: 11, name: "Near Summit", icon: "🎯", requirement: "72 km", checkType: "distance", threshold: 72, medal: "silver" },
+            { id: 12, name: "Kokoda Conqueror", icon: "🏅", requirement: "96 km", checkType: "distance", threshold: 96, medal: "gold" },
+            { id: 13, name: "Beyond the Track", icon: "🌟", requirement: "120 km", checkType: "distance", threshold: 120, medal: "gold" },
+            { id: 14, name: "Double Kokoda", icon: "⭐", requirement: "192 km", checkType: "distance", threshold: 192, medal: "gold" },
+            { id: 15, name: "Ultra Trekker", icon: "💎", requirement: "250 km", checkType: "distance", threshold: 250, medal: "gold" },
+            { id: 16, name: "Legendary Hiker", icon: "👑", requirement: "300 km", checkType: "distance", threshold: 300, medal: "gold" }
+        ];
+
+        const avatarOptions = ["🥾", "⛰️", "🏔️", "🎒", "🧗", "🚶", "🏃", "💪", "🌟", "⭐", "🔥", "🦅"];
+
+        // =============================================
+        // DATA STORAGE
+        // =============================================
+
+        function getHikes() {
+            const stored = localStorage.getItem('kokoda_hikes_v3');
+            if (stored) {
+                try {
+                    return JSON.parse(stored);
+                } catch {
+                    return [...defaultHikesData];
+                }
+            }
+            return [...defaultHikesData];
+        }
+
+        function saveHikes(hikes) {
+            localStorage.setItem('kokoda_hikes_v3', JSON.stringify(hikes));
+        }
+
+        function getStudents() {
+            const stored = localStorage.getItem('kokoda_students_v3');
+            return stored ? JSON.parse(stored) : [
+                { id: 1, name: "Alex Chen", year: 5, team: "Courage Team", notes: "", avatar: "🥾", photoUrl: "" },
+                { id: 2, name: "Emma Rodriguez", year: 5, team: "Courage Team", notes: "", avatar: "⛰️", photoUrl: "" },
+                { id: 3, name: "Liam Murphy", year: 6, team: "Endurance Team", notes: "", avatar: "🏔️", photoUrl: "" },
+                { id: 4, name: "Sophia Patel", year: 6, team: "Endurance Team", notes: "", avatar: "🎒", photoUrl: "" },
+                { id: 5, name: "Noah Williams", year: 4, team: "Mateship Team", notes: "", avatar: "🧗", photoUrl: "" },
+                { id: 6, name: "Ava Kumar", year: 4, team: "Mateship Team", notes: "", avatar: "💪", photoUrl: "" },
+            ];
+        }
+
+        function saveStudents(students) {
+            localStorage.setItem('kokoda_students_v3', JSON.stringify(students));
+        }
+
+        function getRollCalls() {
+            const stored = localStorage.getItem('kokoda_rollcalls_v3');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveRollCalls(rollCalls) {
+            localStorage.setItem('kokoda_rollcalls_v3', JSON.stringify(rollCalls));
+        }
+
+        function getStudentNotes() {
+            const stored = localStorage.getItem('kokoda_student_notes');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveStudentNotes(notes) {
+            localStorage.setItem('kokoda_student_notes', JSON.stringify(notes));
+        }
+
+        // =============================================
+        // CALCULATION FUNCTIONS
+        // =============================================
+
+        function getCompletedHikesDistance() {
+            const hikes = getHikes();
+            return hikes
+                .filter(hike => hike.completed === true)
+                .reduce((sum, hike) => sum + (hike.distance || 0), 0);
+        }
+
+        function getStudentDistance(studentId) {
+            const rollCalls = getRollCalls();
+            const hikes = getHikes();
+            
+            let distance = 0;
+            rollCalls.forEach(rc => {
+                if (rc.studentId === studentId && rc.status === 'present') {
+                    const hike = hikes.find(h => h.id === rc.hikeId);
+                    if (hike) {
+                        distance += hike.distance || 0;
+                    }
+                }
+            });
+            
+            return distance;
+        }
+
+        function getStudentHikeCount(studentId) {
+            const rollCalls = getRollCalls();
+            return rollCalls.filter(rc => rc.studentId === studentId && rc.status === 'present').length;
+        }
+
+        // =============================================
+        // ELEVATION PROFILE GENERATOR
+        // =============================================
+
+        function generateElevationPath(data) {
+            const maxElevation = Math.max(...data.map(d => d.elevation));
+            const minElevation = Math.min(...data.map(d => d.elevation));
+            const elevationRange = maxElevation - minElevation;
+            
+            const points = data.map((point, index) => {
+                const x = 2 + ((point.km / KOKODA_TRACK_LENGTH) * 96);
+                const normalizedElevation = (point.elevation - minElevation) / elevationRange;
+                const y = 92 - (normalizedElevation * 72 + 8);
+                return { x, y, ...point };
+            });
+            
+            let pathD = `M 0 100 L ${points[0].x} ${points[0].y}`;
+            
+            for (let i = 0; i < points.length - 1; i++) {
+                const current = points[i];
+                const next = points[i + 1];
+                const midX = (current.x + next.x) / 2;
+                pathD += ` Q ${current.x} ${current.y}, ${midX} ${(current.y + next.y) / 2}`;
+            }
+            
+            const last = points[points.length - 1];
+            pathD += ` L ${last.x} ${last.y} L 100 100 Z`;
+            
+            return { pathD, points };
+        }
+
+        // =============================================
+        // NAVIGATION HELPERS
+        // =============================================
+
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(screenName).classList.add('active');
+            
+            const navItems = Array.from(document.querySelectorAll('.nav-item'));
+            navItems.forEach(item => {
+                const onclick = item.getAttribute('onclick');
+                if (onclick && onclick.includes(`'${screenName}'`)) {
+                    item.classList.add('active');
+                }
+            });
+
+            if (screenName === 'dashboard') updateDashboard();
+            if (screenName === 'map') updateMapScreen();
+            if (screenName === 'students') updateStudentsList();
+            if (screenName === 'adminHikes') renderHikesAdmin();
+            if (screenName === 'adminRoll') renderRollCallAdmin();
+            if (screenName === 'adminNotes') renderNotesAdmin();
+            if (screenName === 'adminStudents') renderStudentsAdmin();
+        }
+
+        function getValueBadgeClass(value) {
+            const classes = {
+                courage: 'value-courage',
+                endurance: 'value-endurance',
+                mateship: 'value-mateship',
+                sacrifice: 'value-sacrifice'
+            };
+            return classes[value] || '';
+        }
+
+        function getEarnedAchievements(hikeCount, distance) {
+            return achievementsData.filter(achievement => {
+                if (achievement.checkType === 'hikes') {
+                    return hikeCount >= achievement.threshold;
+                }
+                if (achievement.checkType === 'distance') {
+                    return distance >= achievement.threshold;
+                }
+                return false;
+            });
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function handleModalBackdropClick(event, modalId) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(modalId);
+            }
+        }
+
+        function closeStudentModal() {
+            closeModal('studentModal');
+        }
+
+        function closeLocationModal() {
+            closeModal('locationModal');
+        }
+        // =============================================
+        // DASHBOARD
+        // =============================================
+
+        function updateDashboard() {
+            const students = getStudents();
+            const hikes = getHikes();
+            const rollCalls = getRollCalls();
+
+            const kokodaDistance = Math.min(getCompletedHikesDistance(), KOKODA_TRACK_LENGTH);
+            const progressPercent = Math.min((kokodaDistance / KOKODA_TRACK_LENGTH) * 100, 100);
+            
+            document.getElementById('teamProgressFill').style.width = progressPercent + '%';
+            document.getElementById('teamProgressText').textContent = kokodaDistance + ' / ' + KOKODA_TRACK_LENGTH + ' km';
+
+            if (kokodaDistance >= KOKODA_TRACK_LENGTH) {
+                document.getElementById('teamProgressFill').classList.add('completed');
+            }
+
+            const completedHikesCount = hikes.filter(h => h.completed).length;
+            const totalPresentAttendances = rollCalls.filter(rc => rc.status === 'present').length;
+            const avgAttendance = students.length > 0 && hikes.length > 0
+                ? Math.round((totalPresentAttendances / (students.length * hikes.length)) * 100)
+                : 0;
+
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalHikes').textContent = hikes.length;
+            document.getElementById('completedHikesCount').textContent = completedHikesCount;
+            document.getElementById('avgAttendance').textContent = avgAttendance + '%';
+
+            let html = '';
+            students.forEach(student => {
+                const distance = getStudentDistance(student.id);
+                const hikeCount = getStudentHikeCount(student.id);
+                const personalPercent = Math.min((distance / KOKODA_TRACK_LENGTH) * 100, 100);
+                const isCompleted = distance >= KOKODA_TRACK_LENGTH;
+                
+                const earnedAchievements = getEarnedAchievements(hikeCount, distance);
+
+                let achievementMarkersHtml = '';
+                achievementsData
+                    .filter(a => a.checkType === 'distance')
+                    .forEach(achievement => {
+                        const markerPercent = (achievement.threshold / KOKODA_TRACK_LENGTH) * 100;
+                        const isEarned = earnedAchievements.some(ea => ea.id === achievement.id);
+                        
+                        achievementMarkersHtml += `
+                            <div class="progress-achievement-marker ${isEarned ? 'earned' : ''}" 
+                                 style="left: ${markerPercent}%;"
+                                 title="${achievement.name} - ${achievement.requirement}">
+                                ${achievement.icon}
+                            </div>
+                        `;
+                    });
+                
+                html += `
+                    <div class="student-item" onclick="showStudentModal(${student.id})" style="display: block; cursor: pointer;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <div class="student-info" style="flex: none;">
+                                <div class="student-name">${student.name}</div>
+                                <div class="student-stats">Year ${student.year} • ${student.team}</div>
+                                <div class="student-stats">Hikes Attended: ${hikeCount} • Personal Distance: ${distance} km</div>
+                            </div>
+                            <div style="text-align: right; margin-left: 20px;">
+                                <div style="font-size: 1.5em; font-weight: bold; color: var(--primary);">${distance} km</div>
+                                <div style="font-size: 0.85em; color: var(--text-light);">${Math.round(personalPercent)}% to Kokoda</div>
+                            </div>
+                        </div>
+                        <div style="position: relative; background: linear-gradient(to right, #f5f1e8, #e8f4f5); border-radius: 8px; height: 40px; border: 2px solid var(--primary); overflow: visible;">
+                            ${achievementMarkersHtml}
+                            <div style="position: absolute; width: 100%; height: 100%; display: flex; align-items: center; padding: 0 10px; font-size: 0.75em; color: var(--text-light); z-index: 1; overflow: hidden; border-radius: 6px;">
+                                <span style="margin-right: auto;">0km</span>
+                                <span>Personal Journey to Kokoda</span>
+                                <span style="margin-left: auto;">96km</span>
+                            </div>
+                            <div style="position: relative; height: 100%; width: ${personalPercent}%; background: linear-gradient(90deg, ${isCompleted ? '#FFD700, #FFA500' : 'var(--primary), var(--success)'}); transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; z-index: 2; border-radius: 6px; overflow: hidden;">
+                                <span style="font-size: 1.5em; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));">${isCompleted ? '🏆' : '🥾'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('dashboardStudentList').innerHTML = html;
+        }
+
+        // =============================================
+        // MAP SCREEN
+        // =============================================
+
+        function updateMapScreen() {
+            const completedDistance = getCompletedHikesDistance();
+            const kokodaDistance = Math.min(completedDistance, KOKODA_TRACK_LENGTH);
+            const progressPercent = (kokodaDistance / KOKODA_TRACK_LENGTH) * 100;
+            
+            const { pathD, points } = generateElevationPath(elevationData);
+            
+            let hikerPoint = points[0];
+            for (let i = 0; i < points.length - 1; i++) {
+                if (kokodaDistance >= points[i].km && kokodaDistance <= points[i + 1].km) {
+                    const ratio = (kokodaDistance - points[i].km) / (points[i + 1].km - points[i].km);
+                    hikerPoint = {
+                        x: points[i].x + (points[i + 1].x - points[i].x) * ratio,
+                        y: points[i].y + (points[i + 1].y - points[i].y) * ratio
+                    };
+                    break;
+                }
+            }
+            if (kokodaDistance >= KOKODA_TRACK_LENGTH) {
+                hikerPoint = points[points.length - 1];
+            }
+            
+            let profileHTML = `
+                <svg class="elevation-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="elevationGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#8B7355;stop-opacity:0.4" />
+                            <stop offset="50%" style="stop-color:#9B8B6F;stop-opacity:0.6" />
+                            <stop offset="100%" style="stop-color:#7A9B5F;stop-opacity:0.7" />
+                        </linearGradient>
+                        <linearGradient id="progressGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#5D4E37;stop-opacity:0.7" />
+                            <stop offset="50%" style="stop-color:#6B8E23;stop-opacity:0.8" />
+                            <stop offset="100%" style="stop-color:#556B2F;stop-opacity:0.9" />
+                        </linearGradient>
+                        <linearGradient id="completedGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#DAA520;stop-opacity:0.7" />
+                            <stop offset="50%" style="stop-color:#B8860B;stop-opacity:0.8" />
+                            <stop offset="100%" style="stop-color:#CD853F;stop-opacity:0.9" />
+                        </linearGradient>
+                        <clipPath id="progressClip">
+                            <rect x="0" y="0" width="${progressPercent}" height="100" />
+                        </clipPath>
+                    </defs>
+                    
+                    <path class="elevation-background" d="${pathD}" />
+                    
+                    <path class="elevation-progress ${kokodaDistance >= KOKODA_TRACK_LENGTH ? 'completed' : ''}" 
+                          d="${pathD}" 
+                          clip-path="url(#progressClip)" />
+                </svg>
+                
+                <div class="hiker-marker" style="left: ${hikerPoint.x}%; top: ${hikerPoint.y}%;">
+                    ${kokodaDistance >= KOKODA_TRACK_LENGTH ? '🏆' : '🥾'}
+                </div>
+            `;
+            
+            points.forEach((point, index) => {
+                const location = kokodaLocations[index];
+                const isReached = kokodaDistance >= point.km;
+                profileHTML += `
+                    <div class="location-marker-icon ${isReached ? 'reached' : ''}" 
+                         style="left: ${point.x}%; top: ${point.y}%;"
+                         onclick="showLocationModal(${location.id})"
+                         title="${point.name}">
+                    </div>
+                    <div class="location-label" style="left: ${point.x}%; top: ${Math.max(point.y - 8, 2)}%;">
+                        ${point.name}
+                    </div>
+                `;
+            });
+            
+            document.getElementById('elevationProfile').innerHTML = profileHTML;
+            document.getElementById('mapKokodaDistance').textContent = kokodaDistance;
+
+            const bannerEl = document.getElementById('completionBanner');
+            if (kokodaDistance >= KOKODA_TRACK_LENGTH) {
+                bannerEl.innerHTML = '<div class="completion-banner">🎉 KOKODA TRACK COMPLETED! 🎉<br/>Your team reached Kokoda!</div>';
+            } else {
+                bannerEl.innerHTML = '';
+            }
+
+            document.getElementById('beyondKokodaSection').style.display = 'block';
+            
+            const hikes = getHikes();
+            const totalScheduledDistance = hikes.reduce((sum, h) => sum + (h.distance || 0), 0);
+            const trainingProgressPercent = totalScheduledDistance > 0 
+                ? Math.min((completedDistance / totalScheduledDistance) * 100, 100) 
+                : 0;
+
+            document.getElementById('totalProgressFill').style.width = trainingProgressPercent + '%';
+            document.getElementById('totalProgressText').textContent = completedDistance + ' km';
+            document.getElementById('mapTotalDistance').textContent = completedDistance;
+
+            let html = '';
+            kokodaLocations.forEach(location => {
+                const isReached = kokodaDistance >= location.km;
+                html += `
+                    <div class="location-marker ${isReached ? 'reached' : ''}"
+                         onclick="showLocationModal(${location.id})"
+                         title="Click to learn more">
+                        <div class="km">${location.km}km</div>
+                        <div class="name">${location.name}</div>
+                        <span class="value-badge ${getValueBadgeClass(location.value)}"
+                              style="font-size: 0.65em; padding: 3px 6px; margin: 2px 0;">${location.value}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('locationsContainer').innerHTML = html;
+        }
+
+        function showLocationModal(locationId) {
+            const location = kokodaLocations.find(l => l.id === locationId);
+            if (!location) return;
+
+            document.getElementById('locationTitle').textContent = location.name;
+            document.getElementById('locationDescription').textContent = location.description;
+            document.getElementById('locationDistance').textContent =
+                `Distance from start: ${location.km} km`;
+            document.getElementById('locationValue').textContent = location.value.toUpperCase();
+            document.getElementById('locationValue').className =
+                'value-badge ' + getValueBadgeClass(location.value);
+
+            document.getElementById('locationModal').classList.add('active');
+        }
+
+        // =============================================
+        // STUDENTS
+        // =============================================
+
+        function updateStudentsList() {
+            const students = getStudents();
+
+            let html = '';
+            students.forEach(student => {
+                const distance = getStudentDistance(student.id);
+                const hikeCount = getStudentHikeCount(student.id);
+
+                const earnedAchievements = getEarnedAchievements(hikeCount, distance);
+
+                let achievementBadgesHtml = '';
+                if (earnedAchievements.length > 0) {
+                    achievementBadgesHtml = '<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">';
+                    earnedAchievements.forEach(achievement => {
+                        achievementBadgesHtml += `
+                            <div class="achievement-badge earned ${achievement.medal}" style="flex: 0 0 auto; padding: 8px 12px; font-size: 0.8em; min-width: auto; border-radius: 8px;" title="${achievement.name} - ${achievement.requirement}">
+                                <span class="achievement-icon" style="font-size: 1.5em; margin-bottom: 0;">${achievement.icon}</span>
+                                <span class="achievement-name" style="margin-left: 5px; font-size: 0.85em;">${achievement.name}</span>
+                            </div>
+                        `;
+                    });
+                    achievementBadgesHtml += '</div>';
+                }
+
+                html += `
+                    <div class="student-item" onclick="showStudentModal(${student.id})" style="cursor: pointer;">
+                        <div class="student-info" style="width: 100%;">
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-stats">Year ${student.year} • ${student.team}</div>
+                            <div class="student-stats">Hikes Attended: ${hikeCount} • Personal Distance: ${distance} km • Achievements: ${earnedAchievements.length}/${achievementsData.length}</div>
+                            ${achievementBadgesHtml}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('studentsList').innerHTML = html;
+        }
+
+        function showStudentModal(studentId) {
+            const students = getStudents();
+            const hikes = getHikes();
+            const student = students.find(s => s.id === studentId);
+            const rollCalls = getRollCalls();
+            
+            const studentRollCalls = rollCalls
+                .filter(rc => rc.studentId === studentId && rc.status === 'present')
+                .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+
+            const distance = getStudentDistance(studentId);
+            const hikeCount = getStudentHikeCount(studentId);
+
+            let timelineHtml = '';
+            studentRollCalls.forEach(rc => {
+                const hike = hikes.find(h => h.id === rc.hikeId) || {};
+                const date = hike.date ? new Date(hike.date).toLocaleDateString('en-AU', {
+                    month: 'short',
+                    day: 'numeric'
+                }) : 'TBD';
+                timelineHtml += `
+                    <div class="hike-entry">
+                        <div class="hike-date">${date}</div>
+                        <div class="hike-details">
+                            <div>${hike.name || 'Training Hike'}</div>
+                            <div class="hike-distance">${hike.distance || 0} km • Focus:
+                                <span class="value-badge ${getValueBadgeClass(hike.focusValue)}">
+                                    ${hike.focusValue || '-'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const earnedAchievements = getEarnedAchievements(hikeCount, distance);
+
+            let achievementsHtml = '<div class="achievement-grid">';
+            achievementsData.forEach(achievement => {
+                const isEarned = earnedAchievements.some(a => a.id === achievement.id);
+                achievementsHtml += `
+                    <div class="achievement-badge ${isEarned ? `earned ${achievement.medal}` : 'locked'}" title="${achievement.requirement}">
+                        <div class="achievement-icon">${achievement.icon}</div>
+                        <div class="achievement-name">${achievement.name}</div>
+                        <div class="achievement-requirement">${achievement.requirement}</div>
+                    </div>
+                `;
+            });
+            achievementsHtml += '</div>';
+
+            const html = `
+                <div class="profile-header">
+                    <div>
+                        <div class="profile-name">${student.name}</div>
+                        <div style="color: var(--text-light);">Year ${student.year} • ${student.team}</div>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">${hikeCount}</div>
+                        <div class="stat-label">Hikes Attended</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${distance}</div>
+                        <div class="stat-label">Personal Distance (km)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${Math.round((distance / KOKODA_TRACK_LENGTH) * 100)}%</div>
+                        <div class="stat-label">Personal Progress</div>
+                    </div>
+                </div>
+
+                <div class="achievements-section">
+                    <h4>🏆 Achievements (${earnedAchievements.length} / ${achievementsData.length})</h4>
+                    ${achievementsHtml}
+                </div>
+
+                <div class="hike-timeline">
+                    <h4>Hike Attendance History</h4>
+                    ${timelineHtml || '<p style="color: var(--text-light);">No hikes attended yet.</p>'}
+                </div>
+            `;
+
+            document.getElementById('studentProfileContent').innerHTML = html;
+            document.getElementById('studentModal').classList.add('active');
+        }
+        // =============================================
+        // ADMIN: MANAGE HIKES
+        // =============================================
+
+        function renderHikesAdmin() {
+            const hikes = getHikes().sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            let html = '';
+            hikes.forEach(hike => {
+                html += `
+                    <div class="student-item">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Hike Name:</strong>
+                                    <input type="text" value="${hike.name}" onchange="updateHikeField(${hike.id}, 'name', this.value)" style="width: 100%; padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Date:</strong>
+                                    <input type="date" value="${hike.date}" onchange="updateHikeField(${hike.id}, 'date', this.value)" style="padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Distance (km):</strong>
+                                    <input type="number" min="0" step="0.5" value="${hike.distance || 0}" onchange="updateHikeField(${hike.id}, 'distance', parseFloat(this.value) || 0)" style="width: 100px; padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Kokoda Value:</strong>
+                                    <select onchange="updateHikeField(${hike.id}, 'focusValue', this.value)" style="padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                        <option value="courage" ${hike.focusValue === 'courage' ? 'selected' : ''}>Courage</option>
+                                        <option value="endurance" ${hike.focusValue === 'endurance' ? 'selected' : ''}>Endurance</option>
+                                        <option value="mateship" ${hike.focusValue === 'mateship' ? 'selected' : ''}>Mateship</option>
+                                        <option value="sacrifice" ${hike.focusValue === 'sacrifice' ? 'selected' : ''}>Sacrifice</option>
+                                    </select>
+                                </label>
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Location:</strong>
+                                    <input type="text" value="${hike.location || ''}" onchange="updateHikeField(${hike.id}, 'location', this.value)" style="width: 100%; padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                                <label style="display: block; margin-top: 1rem;">
+                                    <input type="checkbox" ${hike.completed ? 'checked' : ''} onchange="updateHikeField(${hike.id}, 'completed', this.checked)" style="width: 20px; height: 20px; margin-right: 0.5rem;">
+                                    <strong>Completed (counts towards Kokoda progress)</strong>
+                                </label>
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="deleteHike(${hike.id})" style="margin-left: 1rem;">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('adminHikesList').innerHTML = html;
+        }
+
+        function addNewHike() {
+            const hikes = getHikes();
+            const newId = hikes.length > 0 ? Math.max(...hikes.map(h => h.id)) + 1 : 1;
+            hikes.push({
+                id: newId,
+                date: '',
+                name: 'New Hike',
+                distance: 0,
+                focusValue: 'courage',
+                location: '',
+                completed: false
+            });
+            saveHikes(hikes);
+            renderHikesAdmin();
+        }
+
+        function updateHikeField(id, field, value) {
+            const hikes = getHikes();
+            const hike = hikes.find(h => h.id === id);
+            if (hike) {
+                hike[field] = value;
+                saveHikes(hikes);
+                updateDashboard();
+            }
+        }
+
+        function deleteHike(hikeId) {
+            if (confirm('Delete this hike? This will also remove all roll call records for this hike.')) {
+                let hikes = getHikes();
+                hikes = hikes.filter(h => h.id !== hikeId);
+                saveHikes(hikes);
+
+                let rollCalls = getRollCalls();
+                rollCalls = rollCalls.filter(rc => rc.hikeId !== hikeId);
+                saveRollCalls(rollCalls);
+
+                renderHikesAdmin();
+                updateDashboard();
+            }
+        }
+
+        // =============================================
+        // ADMIN: ROLL CALL
+        // =============================================
+
+        function renderRollCallAdmin() {
+            const hikes = getHikes().sort((a, b) => new Date(a.date) - new Date(b.date));
+            const select = document.getElementById('rollHikeSelect');
+            
+            select.innerHTML = '<option value="">-- Choose a hike --</option>';
+            hikes.forEach(hike => {
+                const option = document.createElement('option');
+                option.value = hike.id;
+                const prettyDate = hike.date ? new Date(hike.date).toLocaleDateString('en-AU') : '';
+                option.textContent = `${hike.name} ${prettyDate ? '(' + prettyDate + ')' : ''}`;
+                select.appendChild(option);
+            });
+        }
+
+        function updateRollCall() {
+            const hikeId = parseInt(document.getElementById('rollHikeSelect').value);
+            if (!hikeId) {
+                document.getElementById('rollCallContainer').innerHTML = '';
+                return;
+            }
+
+            const hike = getHikes().find(h => h.id === hikeId);
+            const students = getStudents();
+            const rollCalls = getRollCalls();
+
+            let html = '';
+
+            if (hike) {
+                html += `
+                    <div style="background: #e8f4f5; padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                        <h3 style="margin-bottom: 10px;">${hike.name}</h3>
+                        <p style="margin: 5px 0;"><strong>Date:</strong> ${hike.date ? new Date(hike.date).toLocaleDateString('en-AU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'Not set'}</p>
+                        <p style="margin: 5px 0;">
+                            <strong>Distance:</strong> 
+                            <span class="distance-badge ${hike.completed ? 'completed' : ''}" onclick="toggleHikeCompleted(${hike.id}, ${!hike.completed})" title="Click to mark ${hike.completed ? 'incomplete' : 'complete'}">
+                                ${hike.distance} km
+                            </span>
+                            ${hike.completed ? '<span style="color: #4caf50; margin-left: 10px; font-weight: bold;">✓ Completed - Counts towards Kokoda Track progress</span>' : '<span style="color: var(--text-light); margin-left: 10px;">Click distance to mark complete</span>'}
+                        </p>
+                        <p style="margin: 5px 0;"><strong>Location:</strong> ${hike.location || 'Not specified'}</p>
+                        <p style="margin: 5px 0;"><strong>Kokoda Value Focus:</strong> <span class="value-badge ${getValueBadgeClass(hike.focusValue)}">${hike.focusValue ? hike.focusValue.toUpperCase() : 'Not set'}</span></p>
+                    </div>
+                `;
+            }
+
+            html += '<h3 style="margin: 20px 0;">Take Roll Call</h3>';
+            html += '<div class="check-in-grid">';
+            
+            students.forEach(student => {
+                const rollCall = rollCalls.find(r => r.studentId === student.id && r.hikeId === hikeId);
+                const status = rollCall ? rollCall.status : null;
+
+                html += `
+                    <div class="check-in-card">
+                        <div class="student-name">${student.name}</div>
+                        <div style="font-size: 0.9em; opacity: 0.7;">Year ${student.year}</div>
+                        ${status === 'present' ? '<div style="font-size: 0.75em; color: var(--success); margin-top: 5px;">✓ Attending</div>' : ''}
+                        <div class="check-in-buttons">
+                            <button class="btn-roll ${status === 'present' ? 'active' : ''}" onclick="toggleRollCall(${student.id}, ${hikeId}, 'present')">
+                                ${status === 'present' ? '✓ Present' : 'Present'}
+                            </button>
+                            <button class="btn btn-danger btn-small ${status === 'absent' ? 'active' : ''}" onclick="toggleRollCall(${student.id}, ${hikeId}, 'absent')">
+                                ${status === 'absent' ? '✓ Absent' : 'Absent'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            document.getElementById('rollCallContainer').innerHTML = html;
+        }
+
+        function toggleRollCall(studentId, hikeId, status) {
+            const rollCalls = getRollCalls();
+            const existingRollIndex = rollCalls.findIndex(r => r.studentId === studentId && r.hikeId === hikeId);
+
+            if (existingRollIndex >= 0) {
+                if (rollCalls[existingRollIndex].status === status) {
+                    rollCalls.splice(existingRollIndex, 1);
+                } else {
+                    rollCalls[existingRollIndex].status = status;
+                    rollCalls[existingRollIndex].timestamp = new Date().toISOString();
+                }
+            } else {
+                rollCalls.push({
+                    studentId,
+                    hikeId,
+                    status,
+                    timestamp: new Date().toISOString()
+                });
+            }
+
+            saveRollCalls(rollCalls);
+            updateDashboard();
+            updateRollCall();
+        }
+
+        function toggleHikeCompleted(hikeId, isCompleted) {
+            const hikes = getHikes();
+            const hike = hikes.find(h => h.id === hikeId);
+            if (hike) {
+                hike.completed = isCompleted;
+                saveHikes(hikes);
+                updateRollCall();
+                updateDashboard();
+            }
+        }
+
+        // =============================================
+        // ADMIN: STUDENT NOTES
+        // =============================================
+
+        function renderNotesAdmin() {
+            const notes = getStudentNotes();
+            const students = getStudents();
+
+            const notesByStudent = {};
+            students.forEach(student => {
+                notesByStudent[student.id] = {
+                    student: student,
+                    notes: notes.filter(n => n.studentId === student.id)
+                };
+            });
+
+            let html = '';
+            
+            if (notes.length === 0) {
+                html = '<p style="color: var(--text-light);">No student notes yet. Click "+ Add New Note" to create one.</p>';
+            } else {
+                Object.values(notesByStudent).forEach(group => {
+                    if (group.notes.length > 0) {
+                        html += `
+                            <div class="student-item" style="margin-bottom: 2rem;">
+                                <h3 style="color: var(--primary); margin-bottom: 1rem;">
+                                    ${group.student.avatar || '👤'} ${group.student.name}
+                                    <span style="font-size: 0.8em; font-weight: normal; color: var(--text-light);">
+                                        (Year ${group.student.year} • ${group.student.team})
+                                    </span>
+                                </h3>
+                        `;
+                        
+                        group.notes.forEach((note) => {
+                            const categoryIcons = {
+                                medical: '🏥',
+                                medication: '💊',
+                                allergy: '⚠️',
+                                emergency: '🚨',
+                                dietary: '🍎',
+                                general: '📝'
+                            };
+                            
+                            const categoryColors = {
+                                medical: '#e63946',
+                                medication: '#f77f00',
+                                allergy: '#d62828',
+                                emergency: '#9b2226',
+                                dietary: '#2a9d8f',
+                                general: '#6b6050'
+                            };
+
+                            html += `
+                                <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem; border-left: 4px solid ${categoryColors[note.category]};">
+                                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                                        <div style="flex: 1;">
+                                            <div style="font-weight: 600; color: ${categoryColors[note.category]}; margin-bottom: 0.5rem;">
+                                                ${categoryIcons[note.category]} ${note.category.toUpperCase()}
+                                            </div>
+                                            <p style="margin: 0; line-height: 1.6;">${note.text}</p>
+                                            <p style="color: var(--text-light); font-size: 0.8em; margin-top: 0.5rem;">
+                                                Added: ${new Date(note.timestamp).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                            </p>
+                                        </div>
+                                        <button class="btn btn-danger btn-small" onclick="deleteNote(${note.id})" style="margin-left: 1rem;">Delete</button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        
+                        html += '</div>';
+                    }
+                });
+            }
+            
+            document.getElementById('adminNotesList').innerHTML = html;
+        }
+
+        function showAddNoteModal() {
+            const students = getStudents();
+            const select = document.getElementById('noteStudentId');
+            
+            select.innerHTML = '<option value="">-- Choose a student --</option>';
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (Year ${student.year})`;
+                select.appendChild(option);
+            });
+
+            document.getElementById('noteStudentId').value = '';
+            document.getElementById('noteCategory').value = 'medical';
+            document.getElementById('noteText').value = '';
+            document.getElementById('addNoteModal').classList.add('active');
+        }
+
+        function saveStudentNote() {
+            const studentId = document.getElementById('noteStudentId').value;
+            const category = document.getElementById('noteCategory').value;
+            const text = document.getElementById('noteText').value.trim();
+
+            if (!studentId) {
+                alert('Please select a student.');
+                return;
+            }
+
+            if (!text) {
+                alert('Please enter note details.');
+                return;
+            }
+
+            const notes = getStudentNotes();
+            notes.push({
+                id: Date.now(),
+                studentId: parseInt(studentId),
+                category,
+                text,
+                timestamp: new Date().toISOString()
+            });
+
+            saveStudentNotes(notes);
+            closeModal('addNoteModal');
+            renderNotesAdmin();
+        }
+
+        function deleteNote(noteId) {
+            if (confirm('Delete this note?')) {
+                let notes = getStudentNotes();
+                notes = notes.filter(n => n.id !== noteId);
+                saveStudentNotes(notes);
+                renderNotesAdmin();
+            }
+        }
+
+        // =============================================
+        // ADMIN: MANAGE STUDENTS
+        // =============================================
+
+        function renderStudentsAdmin() {
+            const students = getStudents();
+
+            let html = '';
+            students.forEach(student => {
+                html += `
+                    <div class="student-item">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Name:</strong>
+                                    <input type="text" value="${student.name}" onchange="updateStudentField(${student.id}, 'name', this.value)" style="width: 100%; padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Year Level:</strong>
+                                    <input type="number" min="1" max="12" value="${student.year}" onchange="updateStudentField(${student.id}, 'year', parseInt(this.value))" style="width: 100px; padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                                <label style="display: block; margin-bottom: 0.5rem;">
+                                    <strong>Team:</strong>
+                                    <input type="text" value="${student.team}" onchange="updateStudentField(${student.id}, 'team', this.value)" style="width: 100%; padding: 0.5rem; border: 2px solid var(--border); border-radius: 8px; margin-top: 0.25rem;">
+                                </label>
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="deleteStudent(${student.id})" style="margin-left: 1rem;">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('adminStudentsList').innerHTML = html;
+        }
+
+        function showAddStudentModal() {
+            document.getElementById('newStudentName').value = '';
+            document.getElementById('newStudentYear').value = '5';
+            document.getElementById('newStudentTeam').value = 'Courage Team';
+            document.getElementById('addStudentModal').classList.add('active');
+        }
+
+        function saveNewStudent() {
+            const name = document.getElementById('newStudentName').value.trim();
+            const year = parseInt(document.getElementById('newStudentYear').value);
+            const team = document.getElementById('newStudentTeam').value.trim();
+
+            if (!name || !year || !team) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            const students = getStudents();
+            const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+            
+            students.push({
+                id: newId,
+                name,
+                year,
+                team,
+                notes: '',
+                avatar: avatarOptions[Math.floor(Math.random() * avatarOptions.length)],
+                photoUrl: ''
+            });
+
+            saveStudents(students);
+            closeModal('addStudentModal');
+            renderStudentsAdmin();
+            updateDashboard();
+        }
+
+        function updateStudentField(id, field, value) {
+            const students = getStudents();
+            const student = students.find(s => s.id === id);
+            if (student) {
+                student[field] = value;
+                saveStudents(students);
+            }
+        }
+
+        function deleteStudent(studentId) {
+            if (confirm('Delete this student? This will also remove all their data including roll call records.')) {
+                let students = getStudents();
+                students = students.filter(s => s.id !== studentId);
+                saveStudents(students);
+
+                let rollCalls = getRollCalls();
+                rollCalls = rollCalls.filter(rc => rc.studentId !== studentId);
+                saveRollCalls(rollCalls);
+
+                let notes = getStudentNotes();
+                notes = notes.filter(n => n.studentId !== studentId);
+                saveStudentNotes(notes);
+
+                renderStudentsAdmin();
+                updateDashboard();
+            }
+        }
+
+        // =============================================
+        // INITIALIZATION
+        // =============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            console.log('Kokoda Teacher Tracker loaded. Admin password: kokoda2026');
+        });
+    </script>
+<script>
+let sheetDeviceId = localStorage.getItem('sheetId') || 'user' + Math.random().toString(36).slice(2);
+localStorage.setItem('sheetId', sheetDeviceId);
+
+async function saveToSheet(km, hike = 'Training') {
+  const data = `${new Date().toLocaleString()} | ${sheetDeviceId} | ${km}km | ${hike}`;
+  navigator.clipboard.writeText(data);
+  alert('COPY to sheet: ' + data + '\nPaste in Kokoda Tracker sheet!');
+}
+
+<script>
+
+</body>
+</html>
